@@ -1,0 +1,7 @@
+{
+ "name":"serve-it-up",
+ "private":true,
+ "version":"0.2.0",
+ "engines":{"node":">=22.15"},
+ "scripts":{"start":"node server.js","test":"node test.js && node maps.test.js && node online.test.js && node client.test.js"}
+}

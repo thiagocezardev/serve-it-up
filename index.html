@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Serve It Up! • Café Aurora</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff3d6;background:radial-gradient(ellipse at center,#493754,#211b35 75%);font: bold clamp(12px,1.2vw,19px) 'Trebuchet MS',sans-serif}
+main{height:100dvh;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+header,footer{display:flex;width:min(96%,1400px);align-items:center;justify-content:space-between;gap:1em;padding:1em 0}
+header strong,h1{color:#ffcc59;font:bold italic 2em 'Arial Black',sans-serif;letter-spacing:-.055em;text-shadow:0 .09em #ac4147}
+header div{margin-left:auto;color:#73edc1}time{font: bold 1.6em monospace}
+section{display:flex;gap:1em;width:min(96%,1100px)}
+article{flex:1;background:#ffefd1;color:#302338;border-radius:.7em;padding:.55em .8em;box-shadow:0 .24em #b46c56}
+small{display:block;margin:.35em 0;color:#70424b}i{display:block;height:5px;background:#23b89b;border-radius:4px}
+canvas{min-height:0;flex:1;width:100%;object-fit:contain;image-rendering:pixelated}
+footer{color:#d9c8e4;font-size:.87em;justify-content:center;flex-wrap:wrap}
+aside{background:#3d3253;border:2px solid #655375;padding:.6em 1.4em;border-radius:2em;color:#ffe084}
+dialog{text-align:center;background:#302544;color:#fff4de;border:3px solid #ffcf75;border-radius:1.3em;padding:1.7em 2.5em;box-shadow:0 10px #171224;max-width:94%}
+dialog::backdrop{background:#120e2677}h1{font-size:2.7em;margin:.2em 0}p{line-height:1.65}button{font:inherit;background:#ffcc59;color:#382039;padding:.75em 1.5em;border:none;border-radius:.6em;box-shadow:0 .24em #ce6552;cursor:pointer}button:hover{background:#ffe699}b{color:#75ecc0}
+
+select,input,.link{font:inherit;border:1px solid #79658e;background:#423452;color:#fff3d6;border-radius:.5em;padding:.5em;max-width:100%}
+button.link{box-shadow:none;cursor:pointer}
+button.link:hover{background:#625079}
+#setup{margin-bottom:1em}
+#summary,#controls,#status{display:block;font-size:.88em;color:#94ebdd;margin:.65em auto;max-width:42em;line-height:1.4}
+#editor{width:min(90vw,920px);text-align:left}
+#board{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;flex:1;align-self:flex-start}
+#board button{font-size:clamp(9px,1vw,13px);padding:0;min-width:0;aspect-ratio:1;box-shadow:none;color:#34283f;background:#f7d59b;border-radius:4px;overflow-wrap:anywhere}
+#board button:hover{outline:2px solid white;z-index:1}
+.tools{display:flex;gap:.55em;flex-wrap:wrap;align-items:center;margin:.65em 0}
+#palette{width:32%;font-size:clamp(11px,1vw,14px)}
+#palette button{margin:2px;padding:.35em}
+#palette button[aria-pressed=true]{background:#ffcc59;color:#271d38}
+dialog.editing>:not(#editor){display:none}
+dialog.editing{padding:1em}
+#dishes{font-size:.85em;color:#89e7dd}#event{color:#ffce61;font-size:.82em}
+#exit{margin-left:.8em}
+header span{max-width:28%;overflow-wrap:anywhere}
+dialog.network>:not(#lobby){display:none}
+#lobby{width:min(80vw,530px)}
+#lobby h2{color:#ffcc59;margin:.4em}
+#lobby input{min-width:0}
+#lobby .tools{justify-content:center}
+#lobby output{display:block;margin:1em 0;color:#8fead9;overflow-wrap:anywhere}
+#members{display:grid;gap:.45em;text-align:left;margin:1em 0}
+#members div{padding:.65em;background:#423452;border-radius:.5em;border-left:.5em solid}
+#invite{flex:1}
+#lobby button:disabled{opacity:.5;cursor:default}
+</style>
+<main><header><strong>Serve It Up!</strong><span>CAFÉ AURORA</span><output id="dishes"></output><em id="event"></em><div></div><time></time></header>
+<section></section><canvas width="1320" height="780"></canvas><aside></aside>
+<footer>WASD · mover　 Shift · segure para correr ou toque para impulso　 E · interagir　 Segure Espaço · preparo manual　 Esc · pausa</footer></main>
+<dialog><b>CAFÉ AURORA　✦　SOLO</b><h1></h1><p></p><div id="setup" hidden>
+<label>Mapa <select id="maps"></select></label>
+<label>Equipe <select id="team"><option value="1">Solo</option><option value="2">2 locais</option><option value="3">3 locais</option><option value="4">4 locais</option></select></label>
+<button class="link" id="online">Jogar online</button><output id="summary"></output><output id="controls"></output>
+</div><button id="primary"></button>
+<button id="edit" class="link" hidden>Editar mapa</button><button id="exit" class="link" hidden>Trocar mapa</button>
+<div id="editor" hidden>
+<div class="tools"><b>Oficina de mapas</b><input id="title" maxlength="36" aria-label="Nome do mapa"><label>Ciclo <input id="period" type="number" min="4" max="30"> s</label></div>
+<div style="display:flex;gap:1em"><div id="board"></div><div id="palette"></div></div>
+<output id="status" aria-live="polite"></output>
+<div class="tools"><button id="save">Salvar e selecionar</button><button class="link" id="undo">Desfazer</button><button class="link" id="empty">Limpar</button><button class="link" id="export">Exportar</button><button class="link" id="import">Importar</button><input hidden type="file" accept=".json" id="file"><button class="link" id="back">Voltar</button></div>
+</div>
+<div id="lobby" hidden>
+<h2 id="roomTitle">Cozinha online</h2>
+<output id="roomMap"></output>
+<div id="entry">
+<div class="tools"><input id="nickname" maxlength="16" placeholder="Seu apelido" aria-label="Apelido">
+<select id="avatar" aria-label="Personagem"><option>🐱 Gato</option><option>🐸 Sapo</option><option>🐻 Urso</option><option>🐰 Coelho</option></select></div>
+<div class="tools"><button id="createRoom">Criar sala privada</button></div>
+<div class="tools"><input id="roomCode" maxlength="8" placeholder="Código da sala" aria-label="Código da sala"><button id="joinRoom" class="link">Entrar</button></div>
+</div>
+<div id="inside" hidden>
+<div class="tools"><input id="invite" readonly aria-label="Link de convite"><button id="copy" class="link">Copiar link</button></div>
+<div id="members"></div>
+<div class="tools"><button id="ready">Estou pronto</button><button id="startMatch">Iniciar turno</button></div>
+</div>
+<output id="notice" aria-live="polite"></output>
+<button id="leave" class="link">Voltar</button>
+</div></dialog>
+<script src="maps.js"></script><script src="game.js"></script><script src="render.js"></script><script src="ui.js"></script><script src="studio.js"></script><script src="online.js"></script></html>
